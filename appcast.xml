@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>NextBridge</title>
+    <link>https://github.com/cmstuberg/NextBridge</link>
+    <description>NextBridge updates</description>
+    <language>en</language>
+    <item>
+      <title>NextBridge 0.9</title>
+      <pubDate>Fri, 04 Dec 2026 21:49:35 GMT</pubDate>
+      <sparkle:minimumSystemVersion>10.4</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+<h2>NextBridge 0.9</h2>
+<p>The first public release: your <a href="https://nextcloud.com">Nextcloud</a> files on PowerPC Macs (Mac OS X 10.4 and 10.5, G3/G4/G5). Sign in once with your phone; no web browser needed on the Mac.</p>
+<ul>
+<li>Browse Nextcloud: a native window to open, upload, rename, delete and share, with photo previews (space bar for a larger view) and Deleted Files with Restore.</li>
+<li>Synced folders: keep Mac folders and Nextcloud folders the same, in place, two-way or send-only, in the background.</li>
+<li>Nextcloud disk: all of Nextcloud as a read-write disk in the Finder (works with Lightroom 2).</li>
+<li>Nextcloud in the Finder: placeholders that download when you open them, with right-click items.</li>
+<li>Clipboard: send what you've copied to Nextcloud and take it on another Mac (or open it on your phone), only when you ask.</li>
+<li>At home: talks to your Nextcloud directly on your home network, which is much faster.</li>
+<li>Updates itself.</li>
+</ul>
+      ]]></description>
+      <enclosure url="https://github.com/cmstuberg/NextBridge/releases/download/v0.9/NextBridge-0.9.zip"
+                 sparkle:version="13" sparkle:shortVersionString="0.9"
+                 type="application/octet-stream"
+                 sparkle:edSignature="ApgiGtgru7xnLJqhsfki/igE/Xw3Mpmb5Szogow2ctxgq5ekNzszuUDVIgItPi8y9OsLf9NyplfYfB5gsNbaCg==" length="14379736" />
+    </item>
+  </channel>
+</rss>
