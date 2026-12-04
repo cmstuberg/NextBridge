@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>English</string>
+	<key>CFBundleExecutable</key>
+	<string>NextBridge</string>
+	<key>CFBundleIconFile</key>
+	<string>NextBridge</string>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.cmstuberg.NextBridge</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>NextBridge</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.9</string>
+	<key>CFBundleSignature</key>
+	<string>NBrg</string>
+	<key>CFBundleVersion</key>
+	<string>13</string>
+	<key>CFBundleGetInfoString</key>
+	<string>NextBridge: Nextcloud files, links and clipboard for PowerPC Macs</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Nextcloud file (not downloaded)</string>
+			<key>CFBundleTypeOSTypes</key>
+			<array>
+				<string>NBph</string>
+			</array>
+			<key>CFBundleTypeIconFile</key>
+			<string>Placeholder.icns</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+		</dict>
+	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>io.github.cmstuberg.NextBridge</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>nextbridge</string>
+			</array>
+		</dict>
+	</array>
+	<key>LSMinimumSystemVersion</key>
+	<string>10.4</string>
+	<key>LSUIElement</key>
+	<string>1</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Nextcloud files, links and clipboard for PowerPC Macs. Copyright (c) 2026 Chris Stuberg. Not affiliated with Nextcloud GmbH.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>SUFeedURL</key>
+	<string>https://raw.githubusercontent.com/cmstuberg/NextBridge/main/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>1cSQ6yTPF8xT9oHPDgJeJxMHxkATqN6S/bnkpnEfa0U=</string>
+</dict>
+</plist>

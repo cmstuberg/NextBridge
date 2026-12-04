@@ -1,0 +1,11 @@
+diff -ru a/generateHgRevision.sh b/generateHgRevision.sh
+--- a/generateHgRevision.sh	2026-11-25 11:46:12.000000000 -0700
++++ b/generateHgRevision.sh	2026-11-25 11:46:12.000000000 -0700
+@@ -7,6 +7,7 @@
+ #nonetheless, we should handle it sanely. We do this by only showing the
+ #first parent.
+ REVISION=`hg parent --template="{rev}\n" | head -n1`
++REVISION=${REVISION:-0}
+ echo "*** Building Growl Revision: $REVISION"
+ mkdir -p "`dirname $SCRIPT_OUTPUT_FILE_0`"
+ 

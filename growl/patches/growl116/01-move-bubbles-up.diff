@@ -1,0 +1,158 @@
+diff -ru a/Core/Source/GrowlPositionController.h b/Core/Source/GrowlPositionController.h
+--- a/Core/Source/GrowlPositionController.h	2026-11-25 11:46:12.000000000 -0700
++++ b/Core/Source/GrowlPositionController.h	2026-11-25 11:46:12.000000000 -0700
+@@ -41,6 +41,7 @@
+ 	CFMutableDictionaryRef	reservedRects;
+ 	
+ 	NSMutableDictionary	*reservedRectsByController;
++	NSViewAnimation		*compactAnimation;	/* PPC: displays sliding into freed space */
+ }
+ 
+ /*!
+@@ -74,6 +75,15 @@
+ - (BOOL) positionDisplay:(GrowlDisplayWindowController *)displayController;
+ 
+ /*!
++ * @method compactDisplaysOnScreen:
++ * @abstract (PPC addition) Moves the displays still on screen into space that was freed.
++ * @discussion Called when a display has gone away. The remaining positioned displays on that
++ * screen are placed again, in order from the position's origin, each in the first free spot,
++ * and slide there together. Displays at a fixed spot (that don't position themselves) stay.
++ */
++- (void) compactDisplaysOnScreen:(NSScreen *)screen;
++
++/*!
+  * @method reserveRect:inScreen:
+  * @abstract Reserves a rect for a notification in a specific screen.
+  * @discussion Reserves a rect for a notification.
+diff -ru a/Core/Source/GrowlPositionController.m b/Core/Source/GrowlPositionController.m
+--- a/Core/Source/GrowlPositionController.m	2026-11-25 11:46:12.000000000 -0700
++++ b/Core/Source/GrowlPositionController.m	2026-11-25 11:46:12.000000000 -0700
+@@ -19,6 +19,7 @@
+ 
+ @interface GrowlPositionController (PRIVATE)
+ - (NSMutableSet *)reservedRectsForScreen:(NSScreen *)inScreen;
++- (BOOL) positionDisplay:(GrowlDisplayWindowController *)displayController moveWindow:(BOOL)moveWindow;
+ - (NSRectArray)copyRectsInSet:(NSSet *)rectSet count:(int *)outCount padding:(float)padding excludingDisplayController:(GrowlDisplayWindowController *)displayController;
+ @end
+ 
+@@ -207,6 +208,10 @@
+ }
+ 
+ - (BOOL) positionDisplay:(GrowlDisplayWindowController *)displayController {
++	return [self positionDisplay:displayController moveWindow:YES];
++}
++
++- (BOOL) positionDisplay:(GrowlDisplayWindowController *)displayController moveWindow:(BOOL)moveWindow {
+ 	GrowlLog *growlLog = [GrowlLog sharedController];
+ 	
+ 	GrowlApplicationTicket *displayTicket = [[GrowlTicketController sharedController] ticketForApplicationName:[[displayController notification] applicationName]];
+@@ -260,7 +265,7 @@
+ 	// Try and reserve the rect
+ 	NSRect displayFrame = idealFrame;
+ 	if ([self reserveRect:displayFrame inScreen:preferredScreen forDisplayController:displayController]) {
+-		[[displayController window] setFrame:displayFrame display:YES animate:YES];		
++		if (moveWindow) [[displayController window] setFrame:displayFrame display:YES animate:YES];		
+ 		return YES;
+ 	}
+ 
+@@ -368,7 +373,7 @@
+ 		if (NSContainsRect(screenFrame,displayFrame)) {
+ 			//The rect is on the screen! Try to reserve it.
+ 			if ([self reserveRect:displayFrame inScreen:preferredScreen forDisplayController:displayController]) {
+-				[[displayController window] setFrame:displayFrame display:YES animate:YES];		
++				if (moveWindow) [[displayController window] setFrame:displayFrame display:YES animate:YES];		
+ 				free(usedRects);
+ 				return YES;
+ 			}
+@@ -417,6 +422,78 @@
+ 	return NO;
+ }
+ 
++#pragma mark PPC: move the remaining displays into freed space
++
++/* How far along a direction a rect is, counting from where displays start: smaller = earlier. */
++static float distanceAlong(NSRect r, enum GrowlExpansionDirection dir) {
++	switch (dir) {
++		case GrowlDownExpansionDirection:	return -NSMaxY(r);
++		case GrowlUpExpansionDirection:		return NSMinY(r);
++		case GrowlLeftExpansionDirection:	return -NSMaxX(r);
++		case GrowlRightExpansionDirection:	return NSMinX(r);
++		default:							return 0;
++	}
++}
++
++static int compareByPlacement(id a, id b, void *ctx) {
++	double a1 = [[a objectAtIndex:1] doubleValue], b1 = [[b objectAtIndex:1] doubleValue];
++	double a2 = [[a objectAtIndex:2] doubleValue], b2 = [[b objectAtIndex:2] doubleValue];
++	(void)ctx;
++	if (fabs(a1 - b1) > 0.5) return a1 < b1 ? NSOrderedAscending : NSOrderedDescending;	/* column first */
++	if (fabs(a2 - b2) < 0.01) return NSOrderedSame;
++	return a2 < b2 ? NSOrderedAscending : NSOrderedDescending;
++}
++
++- (void) compactDisplaysOnScreen:(NSScreen *)screen {
++	if (!screen) screen = [NSScreen mainScreen];
++
++	/* the displays that position themselves on this screen, in placement order */
++	NSMutableArray *entries = [NSMutableArray array];
++	NSEnumerator *keys = [[reservedRectsByController allKeys] objectEnumerator];
++	NSValue *key;
++	while ((key = [keys nextObject])) {
++		GrowlDisplayWindowController *c = [key pointerValue];
++		if (!c || [c screen] != screen || ![c respondsToSelector:@selector(idealOriginInRect:)]) continue;
++		if (![[c window] isVisible]) continue;
++		NSRect r = [[reservedRectsByController objectForKey:key] rectValue];
++		[entries addObject:[NSArray arrayWithObjects:key,
++			[NSNumber numberWithDouble:distanceAlong(r, [c secondaryExpansionDirection])],
++			[NSNumber numberWithDouble:distanceAlong(r, [c primaryExpansionDirection])], nil]];
++	}
++	if ([entries count] == 0) return;
++	[entries sortUsingFunction:compareByPlacement context:NULL];
++
++	/* place each again from the start: it takes the first free spot */
++	NSMutableArray *moves = [NSMutableArray array];
++	NSEnumerator *e = [entries objectEnumerator];
++	NSArray *entry;
++	while ((entry = [e nextObject])) {
++		key = [entry objectAtIndex:0];
++		GrowlDisplayWindowController *c = [key pointerValue];
++		NSRect old = [[reservedRectsByController objectForKey:key] rectValue];
++		[self clearReservedRectForDisplayController:c];
++		if (![self positionDisplay:c moveWindow:NO]) {
++			[self reserveRect:old inScreen:screen forDisplayController:c];
++			continue;
++		}
++		NSRect now = [[reservedRectsByController objectForKey:key] rectValue];
++		if (!NSEqualRects(now, old) || !NSEqualRects(now, [[c window] frame]))
++			[moves addObject:[NSDictionary dictionaryWithObjectsAndKeys:
++				[c window], NSViewAnimationTargetKey,
++				[NSValue valueWithRect:[[c window] frame]], NSViewAnimationStartFrameKey,
++				[NSValue valueWithRect:now], NSViewAnimationEndFrameKey, nil]];
++	}
++	if ([moves count] == 0) return;
++
++	[[GrowlLog sharedController] writeToLog:@"compactDisplaysOnScreen: moving %lu display(s) up", (unsigned long)[moves count]];
++	[compactAnimation stopAnimation];
++	[compactAnimation release];
++	compactAnimation = [[NSViewAnimation alloc] initWithViewAnimations:moves];
++	[compactAnimation setDuration:0.2];
++	[compactAnimation setAnimationBlockingMode:NSAnimationNonblocking];
++	[compactAnimation startAnimation];
++}
++
+ //Reserve a rect in a specific screen.
+ - (BOOL) reserveRect:(NSRect)inRect inScreen:(NSScreen *)inScreen forDisplayController:(GrowlDisplayWindowController *)displayController {
+ 	BOOL result = YES;
+diff -ru a/Plugins/Displays/GrowlDisplayWindowController.m b/Plugins/Displays/GrowlDisplayWindowController.m
+--- a/Plugins/Displays/GrowlDisplayWindowController.m	2026-11-25 11:46:12.000000000 -0700
++++ b/Plugins/Displays/GrowlDisplayWindowController.m	2026-11-25 11:46:12.000000000 -0700
+@@ -273,6 +273,8 @@
+ 	[windowTransitions release]; windowTransitions = nil;
+ 
+ 	[[GrowlPositionController sharedInstance] clearReservedRectForDisplayController:self];
++	/* PPC: the displays still showing move up into the space this one left */
++	[[GrowlPositionController sharedInstance] compactDisplaysOnScreen:[self screen]];
+ 
+ 	[self didTakeDownNotification];
+ 
