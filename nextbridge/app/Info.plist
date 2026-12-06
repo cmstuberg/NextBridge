@@ -4,8 +4,25 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>English</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeIconFile</key>
+			<string>Placeholder.icns</string>
+			<key>CFBundleTypeName</key>
+			<string>Nextcloud file (not downloaded)</string>
+			<key>CFBundleTypeOSTypes</key>
+			<array>
+				<string>NBph</string>
+			</array>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+		</dict>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>NextBridge</string>
+	<key>CFBundleGetInfoString</key>
+	<string>NextBridge: Nextcloud files, links and clipboard for PowerPC Macs</string>
 	<key>CFBundleIconFile</key>
 	<string>NextBridge</string>
 	<key>CFBundleIdentifier</key>
@@ -17,28 +34,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.9</string>
+	<string>0.9.1</string>
 	<key>CFBundleSignature</key>
 	<string>NBrg</string>
-	<key>CFBundleVersion</key>
-	<string>13</string>
-	<key>CFBundleGetInfoString</key>
-	<string>NextBridge: Nextcloud files, links and clipboard for PowerPC Macs</string>
-	<key>CFBundleDocumentTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleTypeName</key>
-			<string>Nextcloud file (not downloaded)</string>
-			<key>CFBundleTypeOSTypes</key>
-			<array>
-				<string>NBph</string>
-			</array>
-			<key>CFBundleTypeIconFile</key>
-			<string>Placeholder.icns</string>
-			<key>CFBundleTypeRole</key>
-			<string>Viewer</string>
-		</dict>
-	</array>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -50,6 +48,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>CFBundleVersion</key>
+	<string>14</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>10.4</string>
 	<key>LSUIElement</key>

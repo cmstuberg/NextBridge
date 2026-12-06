@@ -2,7 +2,7 @@
 # make-icns.sh SOURCE.png OUT.icns
 # Build an .icns that works from Mac OS X 10.4 on: the classic 16/32/48/128 icons
 # (is32/il32/ih32/it32 + masks, written by Leopard's own tiff2icns), plus 256 and
-# 512 as JPEG 2000 (ic08/ic09), which 10.5 shows and 10.4 skips. Modern iconutil
+# 512 as JPEG 2000 (ic08/ic09) with straight alpha, which 10.5 shows and 10.4 skips. Modern iconutil
 # writes formats Tiger can't read. tiff2icns needs the WindowServer, so this runs it
 # through tools/gui-run. The result is committed; rerun only when the art changes.
 set -e
@@ -17,8 +17,9 @@ for s in 128 48 32 16; do
 done
 tiffutil -cat "$T/128.tiff" "$T/48.tiff" "$T/32.tiff" "$T/16.tiff" -out "$T/all.tiff" > /dev/null 2>&1
 "$HERE/gui-run" -t 60 /usr/bin/tiff2icns "$T/all.tiff" "$OUT"
-sips -s format jp2 -z 256 256 "$SRC" --out "$T/256.jp2" > /dev/null
-sips -s format jp2 -z 512 512 "$SRC" --out "$T/512.jp2" > /dev/null
+# straight alpha, or Leopard draws 256/512 on a black square (see icns-jp2.py)
+/usr/bin/python "$HERE/icns-jp2.py" "$SRC" 256 "$T/256.jp2"
+/usr/bin/python "$HERE/icns-jp2.py" "$SRC" 512 "$T/512.jp2"
 # append ic08/ic09 and fix the total length in the header
 /usr/bin/perl -e '
   my ($icns, $j256, $j512) = @ARGV;
