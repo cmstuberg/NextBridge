@@ -6,6 +6,21 @@
     <description>NextBridge updates</description>
     <language>en</language>
     <item>
+      <title>NextBridge 0.9.1</title>
+      <pubDate>Sun, 06 Dec 2026 05:00:04 GMT</pubDate>
+      <sparkle:minimumSystemVersion>10.4</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+<h2>NextBridge 0.9.1</h2>
+<ul>
+<li>The app icon now shows with a transparent background at its largest sizes on Mac OS X 10.5 (it was drawn on a black square in the Dock, Finder and Get Info).</li>
+</ul>
+      ]]></description>
+      <enclosure url="https://github.com/cmstuberg/NextBridge/releases/download/v0.9.1/NextBridge-0.9.1.zip"
+                 sparkle:version="14" sparkle:shortVersionString="0.9.1"
+                 type="application/octet-stream"
+                 sparkle:edSignature="UWY35/sUYRcP4Dz1/4VWNXoLaSoRtoyTtxZR4aJ8GtM17/97GXej6DmMlBWBWT33xKQFo2ux14U61eYzwwcnBQ==" length="14414331" />
+    </item>
+    <item>
       <title>NextBridge 0.9</title>
       <pubDate>Fri, 04 Dec 2026 21:49:35 GMT</pubDate>
       <sparkle:minimumSystemVersion>10.4</sparkle:minimumSystemVersion>
